@@ -3,6 +3,7 @@ package com.example.flutternewtest
 import android.os.Build
 import android.os.Handler
 import android.os.Looper
+import app.src.main.kotlin.com.example.flutternewtest.MediaSaverPlugin
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
@@ -107,6 +108,9 @@ class MainActivity: FlutterActivity() {
                 println("Flutter 对我们主动消息的回复: $replyFromFlutter")
             }
         }, 1000)
+
+        flutterEngine.plugins.add(MediaPostPlugin())
+        flutterEngine.plugins.add(MediaSaverPlugin())
     }
 
     // 定义一个递增的 Runnable

@@ -2,8 +2,11 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutternewtest/ncmdump.dart';
 import 'package:flutternewtest/sm4crypt.dart';
+import 'package:flutternewtest/media_post_page_v1.dart';
 import 'package:scrollable_table_view/scrollable_table_view.dart';
 import 'package:data_table_2/data_table_2.dart';
+import 'package:flutternewtest/ffmpeg_video_job_page.dart';
+import 'package:flutternewtest/ffmpeg_video_cut_page.dart';
 
 import 'medicine.dart';
 
@@ -149,18 +152,10 @@ class _MyHomePageState extends State<MyHomePage> {
   ];
 
   List<String> words = [
-    "中药食疗搜",
-    "SM4加解密",
-    "ncmdump",
-    Platform.isIOS ? "apple pay" : "",
   ];
 
 
   final menus = <Map>[
-    {"id": "0", "name": "中药食疗搜"},
-    {"id": "1", "name": "SM4加解密"},
-    {"id": "2", "name": "ncmdump"},
-    Platform.isIOS ? {"id": "3", "name": "apple pay"} : {},
   ];
 
   static const loadingTag = "##loading##";
@@ -214,7 +209,46 @@ class _MyHomePageState extends State<MyHomePage> {
       // _counter without calling setState(), then the build method would not be
       // called again, and so nothing would appear to happen.
       _counter++;
+
+
+
     });
+  }
+
+  @override
+  initState() {
+    super.initState();
+
+    words.add("中药食疗搜");
+    words.add("SM4加解密");
+    words.add("ncmdump");
+    Platform.isIOS ? words.add("apple pay") : words.add("无");
+    words.add("Media Post");
+    words.add("FFmpeg Video Job");
+    // words.add("FFmpeg Video cut");
+
+    menus.add(
+      {"id": "0", "name": "中药食疗搜"},
+    );
+    menus.add(
+      {"id": "1", "name": "SM4加解密"},
+    );
+    menus.add(
+      {"id": "2", "name": "ncmdump"},
+    );
+    Platform.isIOS ? menus.add(
+        {"id": "3", "name": "apple pay"}
+
+    ) : menus.add(
+        {"id": "3", "name": "无"}
+
+    );
+    menus.add(
+      {"id": "4", "name": "Media Post"},
+    );
+    menus.add(
+      {"id": "5", "name": "FFmpeg Video Job"},
+    );
   }
 
   getMainBody() {
@@ -375,6 +409,37 @@ class _MyHomePageState extends State<MyHomePage> {
           print('iOS 回复：$reply');
         });
         break;
+      case 4:
+        Navigator.push(
+          context,
+          MaterialPageRoute(
+            builder: (context) => const MediaPostPageV1(),
+            // Pass the arguments as part of the RouteSettings. The
+            // DetailScreen reads the arguments from these settings.
+            settings: RouteSettings(
+              arguments: words[index],
+            ),
+          ),
+        );
+        break;
+      case 5:
+        Navigator.push(
+          context,
+          MaterialPageRoute(
+            builder: (context) => const FfmpegVideoJobPage(),
+            // Pass the arguments as part of the RouteSettings. The
+            // DetailScreen reads the arguments from these settings.
+            settings: RouteSettings(
+              arguments: words[index],
+            ),
+          ),
+        );
+        break;
+      case 6:
+
+        break;
+      default:
+          break;
     }
 
     // if (Platform.isMacOS) {

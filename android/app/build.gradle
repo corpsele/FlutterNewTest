@@ -24,8 +24,8 @@ if (flutterVersionName == null) {
 
 android {
     namespace "com.example.flutternewtest"
-    compileSdk 35
-    ndkVersion '27.1.12297006'
+    compileSdk 36
+    ndkVersion '28.0.13004108'
 
     compileOptions {
         sourceCompatibility JavaVersion.VERSION_17

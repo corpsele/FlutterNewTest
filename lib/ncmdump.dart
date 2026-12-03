@@ -71,20 +71,35 @@ class NCMDumpState extends State<NCMDump> {
 
   Future<List<File>> setPickupFiles() async {
     List<File> files = [];
-    FilePickerResult? result =
-    await FilePicker.platform.pickFiles(allowMultiple: true);
+    // FilePickerResult? result =
+    // await FilePicker.pickFiles(allowMultiple: true);
 
-    if (result != null) {
-      files = result.paths.map((path) => File(path!)).toList();
-      for (int i = 0; i< files.length; i++){
-        File file = files[i];
-        String extension = p.extension(file.path);
+    List<PlatformFile> result = await FilePicker.pickFiles(
+      type: FileType.any,
+    );
+
+    if (result.isNotEmpty) {
+      for (int i = 0; i < result.length; i++) {
+        PlatformFile platformFile = result[i];
+        File file = File(platformFile.path ?? "");
+        files.add(file);
+        String extension = p.extension(platformFile.path ?? "");
         if(extension.isEmpty){
           files.removeAt(i);
         }else if(extension.contains("ncm") == false){
           files.removeAt(i);
         }
       }
+      // files = result.paths.map((path) => File(path!)).toList();
+      // for (int i = 0; i< files.length; i++){
+      //   File file = files[i];
+      //   String extension = p.extension(file.path);
+      //   if(extension.isEmpty){
+      //     files.removeAt(i);
+      //   }else if(extension.contains("ncm") == false){
+      //     files.removeAt(i);
+      //   }
+      // }
     } else {
       // User canceled the picker
     }
