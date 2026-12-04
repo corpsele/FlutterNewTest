@@ -84,4 +84,30 @@ class FFmpegService {
   static Future<void> cancel() async {
     await FFmpegKit.cancel();
   }
+
+
+  /// 探测视频宽高、帧率、旋转角度
+  static Future<Map<String, dynamic>> probeInfo(String path) async {
+    final session = await FFprobeKit.getMediaInformation(path);
+    final info = session.getMediaInformation();
+    int w = 0, h = 0, rotation = 0;
+    double fps = 0;
+
+    final streams = info?.getStreams();
+    if (streams != null) {
+      for (final s in streams) {
+        final type = s.getType();
+        if (type == 'video') {
+          w = int.tryParse('${s.getWidth()}') ?? 0;
+          h = int.tryParse('${s.getHeight()}') ?? 0;
+          fps = double.tryParse('${s.getAverageFrameRate()}') ?? 0;
+          if (fps <= 0) fps = double.tryParse('${s.getAverageFrameRate()}') ?? 0;
+          final side = s.getTags()?['rotate'];
+          rotation = int.tryParse('$side') ?? 0;
+          break;
+        }
+      }
+    }
+    return {'w': w, 'h': h, 'fps': fps, 'rotation': rotation};
+  }
 }

@@ -7,6 +7,7 @@ import 'core/ffmpeg_service.dart';
 import 'package:ffmpeg_kit_flutter_new_full/ffmpeg_kit.dart';
 import 'core/media_saver.dart';
 import 'package:flutternewtest/ffmpeg_video_cut_page.dart';
+import 'package:flutternewtest/ffmpeg_video_compress_page.dart';
 
 class FfmpegVideoJobPage extends StatefulWidget {
   const FfmpegVideoJobPage({super.key});
@@ -76,6 +77,18 @@ class _FfmpegVideoJobState extends State<FfmpegVideoJobPage> {
       _log('❌ $name 失败: ${r.message}');
       _log('命令可能有问题，看上面 ffmpeg 输出');
     }
+  }
+
+  Future<void> _openCompressPage() async {
+    if (_src == null) return;
+    await Navigator.of(context).push(
+      MaterialPageRoute(
+        builder: (_) => FFmpegVideoCompressPage(
+          input: _src!,
+          totalMs: _totalMs,
+        ),
+      ),
+    );
   }
 
   Future<void> _openCutPage() async {
@@ -315,6 +328,10 @@ class _FfmpegVideoJobState extends State<FfmpegVideoJobPage> {
                     _openCutPage();
                   },
                   child: const Text('裁剪界面'),
+                ),
+                ElevatedButton(
+                  onPressed: _busy || _src == null ? null : _openCompressPage,
+                  child: const Text('高级压缩…'),
                 ),
               ],
 
