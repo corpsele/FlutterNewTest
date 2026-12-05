@@ -7,6 +7,7 @@ import 'package:scrollable_table_view/scrollable_table_view.dart';
 import 'package:data_table_2/data_table_2.dart';
 import 'package:flutternewtest/ffmpeg_video_job_page.dart';
 import 'package:flutternewtest/ffmpeg_video_cut_page.dart';
+import 'package:flutternewtest/ffmpeg_audio_cut_page.dart';
 
 import 'medicine.dart';
 
@@ -226,6 +227,7 @@ class _MyHomePageState extends State<MyHomePage> {
     words.add("Media Post");
     words.add("FFmpeg Video Job");
     // words.add("FFmpeg Video cut");
+    words.add("FFmpeg audio job");
 
     menus.add(
       {"id": "0", "name": "中药食疗搜"},
@@ -248,6 +250,9 @@ class _MyHomePageState extends State<MyHomePage> {
     );
     menus.add(
       {"id": "5", "name": "FFmpeg Video Job"},
+    );
+    menus.add(
+        {"id": "6", "name": "FFmpeg Audio Job"}
     );
   }
 
@@ -436,7 +441,18 @@ class _MyHomePageState extends State<MyHomePage> {
         );
         break;
       case 6:
-
+        Navigator.push(
+          context,
+          MaterialPageRoute(
+            builder: (context) => const FFmpegAudioCutPage(),
+            // Pass the arguments as part of the RouteSettings. The
+            // DetailScreen reads the arguments from these settings.
+            settings: RouteSettings(
+              arguments: words[index],
+            ),
+          ),
+        );
+        break;
         break;
       default:
           break;
