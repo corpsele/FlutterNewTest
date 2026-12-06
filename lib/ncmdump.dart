@@ -6,6 +6,8 @@ import 'dart:io';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:path/path.dart' as p;
 import 'package:ncmdump/ncmdump.dart';
+import '../core/ncm_service.dart';
+import '../core/pick_service.dart';
 
 class NCMDump extends StatefulWidget {
   NCMDump({super.key}) {
@@ -20,6 +22,7 @@ class NCMDumpState extends State<NCMDump> {
   void hideKeyboard() => FocusManager.instance.primaryFocus?.unfocus();
 
   final double appBarHeight = 44;
+  bool _busy = false;
 
   late List<File> listFiles;
 
@@ -69,7 +72,108 @@ class NCMDumpState extends State<NCMDump> {
     });
   }
 
-  Future<List<File>> setPickupFiles() async {
+  Future<void> _pickAndConvertNcm() async {
+    final picked = await PickService.pickAny(
+      extensions: const ['ncm'],
+      allowMultiple: true,
+    );
+    if (picked.isEmpty) return;
+
+    _busy = true;
+
+    for (int i = 0; i < picked.length; i++) {
+      PickedFile pickedFile = picked[i];
+      File file = File(pickedFile.path ?? "");
+      listFiles.add(file);
+      String extension = p.extension(pickedFile.path ?? "");
+      if(extension.isEmpty){
+        listFiles.removeAt(i);
+      }else if(extension.contains("ncm") == false){
+        listFiles.removeAt(i);
+      }
+    }
+
+    // 打开不可关闭的 loading
+    showDialog<void>(
+      context: context,
+      barrierDismissible: false,
+      builder: (_) => const PopScope(
+        canPop: false,
+        child: Center(
+          child: Card(
+            child: Padding(
+              padding: EdgeInsets.all(24),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  CircularProgressIndicator(),
+                  SizedBox(height: 16),
+                  Text('正在转换 NCM…'),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+
+    setState(() {
+      restoreData(listFiles);
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('ncm正在转换中')),
+        );
+      }
+    });
+    try {
+      final results = await NcmService.convertAll(
+        inputPaths: picked.map((e) => e.path).toList(),
+        outputDir: '/storage/emulated/0/Download',
+        onProgress: (done, total, path) {
+          // setState(() => _log = '($done/$total) ${path.split('/').last}');
+          setState(() {
+            if (mounted) {
+              ScaffoldMessenger.of(context).showSnackBar(
+                SnackBar(content: Text('($done/$total) ${path.split('/').last}')),
+              );
+            }
+          });
+        },
+      );
+      // setState(() => _log = '完成 ${results.length} 个：'
+          // '${results.map((r) => r.outputPath.split('/').last).join(', ')}');
+      setState(() {
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text('完成 ${results.length} 个：'
+              '${results.map((r) => r.outputPath.split('/').last).join(', ')}')),
+          );
+        }
+      });
+    } catch (e) {
+      // setState(() => _log = '失败: $e');
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('失败: $e')),
+        );
+      }
+    } finally {
+
+      setState(() => _busy = false);
+      setState(() {
+        listFiles.clear();
+        restoreData(listFiles);
+        if (mounted) Navigator.of(context, rootNavigator: true).pop();
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(content: Text('转换完成')),
+          );
+        }
+      });
+    }
+  }
+
+  Future<List<File>?> setPickupFiles() async {
     List<File> files = [];
     // FilePickerResult? result =
     // await FilePicker.pickFiles(allowMultiple: true);
@@ -118,8 +222,24 @@ class NCMDumpState extends State<NCMDump> {
         ncm.parse();
       }catch(e){
         print("e = $e");
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text('ncm转换失败，错误：${e}')),
+          );
+        }
       }
-      await File('a.${ncm.meta.format}').writeAsBytes(ncm.music);
+      const dir = '/storage/emulated/0/Download';
+      final d = Directory(dir);
+      if (!await d.exists()) await d.create(recursive: true);
+      final dest = '${d.path}/${ncm.meta.artist}-${ncm.meta.musicName}.${ncm.meta.format}';
+      await File(dest).writeAsBytes(ncm.music);
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('ncm转换成功，保存至$dest')),
+        );
+      }
+      listFiles.clear();
+      restoreData(listFiles);
     }
 
   }
@@ -130,36 +250,45 @@ class NCMDumpState extends State<NCMDump> {
         children: [
           Row(
             children: [
-              SizedBox(
-                width: 200,
+              const SizedBox(
+                width: 20,
                 height: 50,
-                child: MaterialButton(
-                  child: const Text("选择文件"),
-                  onPressed: () {
-                    setPickupFiles().then((value) {
-                      listFiles = value;
-                      restoreData(listFiles);
-                    });
-                  },
-                ),
+                // child: MaterialButton(
+                //   child: const Text("选择文件"),
+                //   onPressed: () {
+                //     setPickupFiles().then((value) {
+                //       if (value != null) {
+                //         listFiles = value;
+                //         restoreData(listFiles);
+                //       }
+                //
+                //     });
+                //   },
+                // ),
               ),
               const Spacer(),
               SizedBox(
-                width: 200,
+                width: 100,
                 height: 50,
                 child: MaterialButton(
                   child: const Text("转换"),
                   onPressed: () {
                     print("listFiles = $listFiles");
-                    doDumpMethod();
+                    // doDumpMethod();
+                    if (_busy == false) {
+                      _pickAndConvertNcm();
+                    }
+
                   },
                 ),
               ),
+              const Spacer(),
+              const SizedBox(width: 50,),
             ],
           ),
 
           SizedBox(
-            width: GlobalUtils.screenW.toDouble(),
+            width: GlobalUtils.screenW.toDouble() - 100,
             height: GlobalUtils.screenH - 50 - appBarHeight - MediaQuery.of(context).padding.top,
             child: Table(
               defaultVerticalAlignment: TableCellVerticalAlignment.middle,

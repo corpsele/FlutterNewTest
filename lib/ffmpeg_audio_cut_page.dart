@@ -55,7 +55,7 @@ class _FFmpegAudioCutPageState extends State<FFmpegAudioCutPage> {
 
   Future<void> _pick() async {
     final dynamic r =
-    await FilePicker.pickFiles(type: FileType.audio);
+    await FilePicker.pickFiles(type: FileType.any);
     if (r == null) return;
 
     PlatformFile? f;
